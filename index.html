@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#1E3A6E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PMPI Quiz">
+<meta name="description" content="Simulado FCC — Estatuto e Código de Ética PMPI">
+<link rel="manifest" href="manifest.json">
+<title>PMPI — Estatuto & Código de Ética · FCC</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px;-webkit-tap-highlight-color:transparent;scroll-behavior:smooth}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#F0F2F5;color:#1a1a2e;min-height:100vh;padding-bottom:3rem}
+:root{
+  --blue:#1E3A6E;--blue-l:#2B5499;--gold:#C9A227;--gold-l:#F0C040;
+  --green:#0F7A55;--green-l:#E6F6F0;--red:#B91C1C;--red-l:#FEE2E2;
+  --warn:#D97706;--warn-l:#FEF3C7;--gray:#6B7280;--gray-l:#F9FAFB;
+  --border:#E5E7EB;--radius:14px;--shadow:0 2px 16px rgba(0,0,0,.09)
+}
+
+/* ── HEADER ── */
+.app-header{background:linear-gradient(135deg,var(--blue) 0%,#0f2044 100%);color:#fff;padding:1rem 1.1rem .85rem;position:sticky;top:0;z-index:100;box-shadow:0 2px 18px rgba(0,0,0,.28)}
+.header-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:.65rem}
+.app-title{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.7}
+.app-subtitle{font-size:.95rem;font-weight:800}
+.streak-badge{background:var(--gold);color:#000;font-size:.75rem;font-weight:700;padding:.25rem .65rem;border-radius:20px;display:flex;align-items:center;gap:.25rem;min-width:52px;justify-content:center}
+.score-row{display:grid;grid-template-columns:repeat(4,1fr);gap:.45rem}
+.score-item{background:rgba(255,255,255,.12);border-radius:10px;padding:.4rem .25rem;text-align:center}
+.score-val{font-size:1.1rem;font-weight:800;line-height:1}
+.score-lbl{font-size:.6rem;opacity:.7;margin-top:.15rem;text-transform:uppercase;letter-spacing:.04em}
+.score-val.green{color:#4ade80}.score-val.red{color:#f87171}.score-val.gold{color:var(--gold-l)}
+
+/* ── PROGRESS ── */
+.progress-wrap{background:#E5E7EB;border-radius:99px;height:7px;overflow:hidden;margin:.9rem 1.1rem .2rem}
+.progress-bar{height:100%;background:linear-gradient(90deg,var(--gold),#f59e0b);border-radius:99px;transition:width .4s ease}
+.progress-label{text-align:center;font-size:.72rem;color:var(--gray);margin-bottom:.7rem;font-weight:600}
+
+/* ── SCREENS ── */
+.screen{display:none}.screen.active{display:block}
+
+/* ── WELCOME ── */
+.welcome{padding:1.75rem 1.1rem;max-width:520px;margin:0 auto}
+.welcome-badge{display:inline-flex;align-items:center;gap:.4rem;background:var(--blue);color:#fff;font-size:.72rem;font-weight:700;padding:.35rem .85rem;border-radius:20px;margin-bottom:.9rem;letter-spacing:.06em}
+.welcome h1{font-size:1.55rem;font-weight:800;color:var(--blue);line-height:1.2;margin-bottom:.45rem}
+.welcome p{color:var(--gray);font-size:.9rem;line-height:1.6;margin-bottom:1.35rem}
+.laws-grid{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin-bottom:1.35rem}
+.law-card{background:#fff;border:1.5px solid var(--border);border-radius:var(--radius);padding:.9rem .8rem;text-align:center}
+.law-card .icon{font-size:1.7rem;margin-bottom:.35rem}
+.law-card h3{font-size:.78rem;font-weight:700;color:var(--blue);margin-bottom:.2rem}
+.law-card p{font-size:.7rem;color:var(--gray)}
+.stats-preview{background:#fff;border-radius:var(--radius);padding:.9rem 1rem;margin-bottom:1.35rem;border:1.5px solid var(--border)}
+.stats-preview h3{font-size:.75rem;font-weight:700;color:var(--gray);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.65rem}
+.stat-row{display:flex;justify-content:space-between;align-items:center;padding:.32rem 0;border-bottom:1px solid var(--border)}
+.stat-row:last-child{border-bottom:none}
+.stat-row span{font-size:.82rem;color:#374151}
+.stat-row strong{font-size:.82rem;color:var(--blue);font-weight:700}
+
+/* ── BUTTONS ── */
+.btn{display:block;width:100%;padding:1.05rem;border-radius:var(--radius);font-size:1rem;font-weight:700;border:none;cursor:pointer;text-align:center;transition:all .15s ease;-webkit-tap-highlight-color:transparent;letter-spacing:.01em}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:linear-gradient(135deg,var(--blue),var(--blue-l));color:#fff;box-shadow:0 4px 16px rgba(30,58,110,.35)}
+.btn-gold{background:linear-gradient(135deg,var(--gold),#e8b420);color:#000;box-shadow:0 4px 16px rgba(201,162,39,.35)}
+.btn-outline{background:#fff;color:var(--blue);border:2px solid var(--blue)}
+.btn-respond{background:linear-gradient(135deg,#0F7A55,#0d6347);color:#fff;box-shadow:0 4px 16px rgba(15,122,85,.35);font-size:1.05rem;padding:1.1rem;display:none}
+.btn-respond.visible{display:block}
+.btn-next-hidden{display:none}
+.btn-next{background:linear-gradient(135deg,var(--blue),var(--blue-l));color:#fff;box-shadow:0 4px 16px rgba(30,58,110,.3);font-size:1rem;padding:1rem}
+.btn-sm{padding:.55rem .85rem;font-size:.8rem;border-radius:10px;width:auto;display:inline-flex;align-items:center;gap:.3rem}
+.btn-row-3{display:flex;flex-direction:column;gap:.6rem;margin-top:.9rem}
+
+/* ── QUIZ WRAP ── */
+.quiz-wrap{padding:.7rem 1.1rem 1rem;max-width:600px;margin:0 auto}
+.q-meta{display:flex;align-items:center;justify-content:space-between;margin-bottom:.65rem}
+.q-tag{font-size:.68rem;font-weight:700;padding:.25rem .65rem;border-radius:20px;text-transform:uppercase;letter-spacing:.05em}
+.tag-estatuto{background:#DBEAFE;color:#1D4ED8}
+.tag-etica{background:#EDE9FE;color:#6D28D9}
+.q-counter{font-size:.78rem;color:var(--gray);font-weight:600}
+
+.q-card{background:#fff;border-radius:var(--radius);padding:1.2rem 1.1rem;box-shadow:var(--shadow);margin-bottom:.9rem;border:1.5px solid var(--border)}
+.q-card h2{font-size:1rem;line-height:1.65;color:#111827;font-weight:600}
+
+.streak-row{display:flex;justify-content:center;gap:.28rem;margin-bottom:.65rem;flex-wrap:wrap}
+.streak-dot{width:9px;height:9px;border-radius:50%;background:var(--border);transition:background .3s}
+.streak-dot.ok{background:#22c55e}.streak-dot.err{background:#ef4444}.streak-dot.cur{background:var(--gold);box-shadow:0 0 6px var(--gold)}
+
+/* ── ALTERNATIVES ── */
+.alts{display:flex;flex-direction:column;gap:.6rem;margin-bottom:.85rem}
+.alt-btn{
+  display:flex;align-items:flex-start;gap:.7rem;
+  width:100%;background:#fff;
+  border:2px solid var(--border);border-radius:13px;
+  padding:.9rem 1rem;cursor:pointer;text-align:left;
+  transition:border-color .15s,background .15s;
+  -webkit-tap-highlight-color:transparent;
+  min-height:56px
+}
+.alt-btn:active:not([disabled]){transform:scale(.985)}
+.alt-letter{
+  min-width:32px;height:32px;background:#F3F4F6;border-radius:9px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:.82rem;font-weight:700;color:#374151;
+  transition:all .15s;flex-shrink:0;margin-top:.05rem
+}
+.alt-text{font-size:.92rem;line-height:1.55;color:#374151;padding-top:.06rem}
+
+/* Selected (before answering) */
+.alt-btn.selected{border-color:var(--blue);background:#EFF6FF}
+.alt-btn.selected .alt-letter{background:var(--blue);color:#fff}
+
+/* After answering */
+.alt-btn.correct{border-color:var(--green);background:var(--green-l)}
+.alt-btn.correct .alt-letter{background:var(--green);color:#fff}
+.alt-btn.incorrect{border-color:var(--red);background:var(--red-l)}
+.alt-btn.incorrect .alt-letter{background:var(--red);color:#fff}
+.alt-btn.show-correct{border-color:var(--green);background:var(--green-l)}
+.alt-btn.show-correct .alt-letter{background:var(--green);color:#fff}
+.alt-btn[disabled]{cursor:default}
+
+/* ── ACTION ROW ── */
+.action-row{display:flex;gap:.5rem;margin-bottom:.85rem}
+
+/* ── FEEDBACK ── */
+.feedback-card{display:none;background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);border:1.5px solid var(--border);overflow:hidden;margin-bottom:.9rem;animation:slideUp .3s ease}
+.feedback-card.visible{display:block}
+@keyframes slideUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.feedback-header{padding:.95rem 1.1rem;display:flex;align-items:center;gap:.7rem}
+.feedback-header.ok{background:var(--green-l);border-bottom:1.5px solid #6ee7b7}
+.feedback-header.err{background:var(--red-l);border-bottom:1.5px solid #fca5a5}
+.feedback-icon{font-size:1.8rem}
+.feedback-title{font-size:1rem;font-weight:700}
+.feedback-header.ok .feedback-title{color:var(--green)}
+.feedback-header.err .feedback-title{color:var(--red)}
+.feedback-sub{font-size:.8rem;margin-top:.15rem;color:#374151}
+.feedback-body{padding:1.1rem}
+.fb-section{margin-bottom:1.2rem}
+.fb-section:last-child{margin-bottom:0}
+.fb-label{font-size:.67rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--gray);margin-bottom:.45rem;display:flex;align-items:center;gap:.4rem}
+.fb-label::before{content:'';display:block;width:3px;height:13px;background:var(--blue);border-radius:2px}
+.fb-text{font-size:.9rem;line-height:1.65;color:#374151}
+.law-box{background:#EFF6FF;border-left:4px solid var(--blue);border-radius:0 10px 10px 0;padding:.85rem 1rem;margin-top:.45rem}
+.law-box .law-ref{font-size:.7rem;font-weight:700;color:var(--blue);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.4rem}
+.law-box .law-text{font-size:.85rem;line-height:1.6;color:#1e3a6e;font-style:italic}
+.macete-box{background:var(--warn-l);border:1.5px solid #fcd34d;border-radius:10px;padding:.85rem 1rem;margin-top:.45rem}
+.macete-box .mac-title{font-size:.7rem;font-weight:700;color:var(--warn);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.35rem}
+.macete-box .mac-text{font-size:.87rem;line-height:1.55;color:#78350f;font-weight:500}
+.peg-box{background:#FFF7ED;border:1.5px solid #fdba74;border-radius:10px;padding:.85rem 1rem;margin-top:.45rem}
+.peg-box .peg-title{font-size:.7rem;font-weight:700;color:#c2410c;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.35rem}
+.peg-box .peg-text{font-size:.87rem;line-height:1.55;color:#7c2d12}
+.atencao-box{background:var(--red-l);border:1.5px solid #fca5a5;border-radius:10px;padding:.85rem 1rem;margin-top:.45rem}
+.atencao-box .at-title{font-size:.7rem;font-weight:700;color:var(--red);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.35rem}
+.atencao-box .at-text{font-size:.87rem;line-height:1.55;color:#7f1d1d}
+.reinf-msg{border-radius:10px;padding:.85rem 1rem;margin-top:.7rem;font-size:.87rem;line-height:1.55}
+.reinf-msg.err-msg{background:#FEF2F2;border:1.5px solid #fca5a5;color:#7f1d1d}
+.reinf-msg.ok-msg{background:var(--green-l);border:1.5px solid #6ee7b7;color:#064e3b}
+
+/* ── NAV BUTTONS (bottom) ── */
+.nav-bottom{display:flex;flex-direction:column;gap:.6rem;margin-top:.5rem}
+.nav-prev-btn{padding:.85rem;background:#fff;border:2px solid var(--border);border-radius:13px;font-size:.92rem;font-weight:600;cursor:pointer;color:#374151;text-align:center}
+.nav-prev-btn:disabled{opacity:.4;cursor:default}
+
+/* ── RESULTS ── */
+.results-wrap{padding:1.1rem;max-width:600px;margin:0 auto}
+.result-hero{background:linear-gradient(135deg,var(--blue),#0f2044);border-radius:20px;color:#fff;padding:1.8rem 1.4rem;text-align:center;margin-bottom:1.1rem;position:relative;overflow:hidden}
+.result-hero::after{content:'🏆';position:absolute;font-size:7rem;opacity:.07;right:-1rem;top:50%;transform:translateY(-50%)}
+.result-grade{font-size:3.3rem;font-weight:800;line-height:1;margin-bottom:.2rem}
+.result-pct{font-size:.95rem;opacity:.8;margin-bottom:.9rem}
+.result-stars{font-size:1.5rem;margin-bottom:.65rem;letter-spacing:.2rem}
+.result-time{font-size:.78rem;opacity:.6}
+.result-grid{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin-bottom:1.1rem}
+.result-stat{background:#fff;border-radius:var(--radius);padding:.9rem;text-align:center;border:1.5px solid var(--border)}
+.result-stat .val{font-size:1.75rem;font-weight:800}
+.result-stat .lbl{font-size:.7rem;color:var(--gray);text-transform:uppercase;letter-spacing:.05em;margin-top:.2rem}
+.val-green{color:var(--green)}.val-red{color:var(--red)}.val-gold{color:var(--gold)}
+.section-card{background:#fff;border-radius:var(--radius);border:1.5px solid var(--border);overflow:hidden;margin-bottom:.9rem}
+.section-card-header{padding:.8rem 1rem;background:var(--gray-l);border-bottom:1.5px solid var(--border);font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--blue)}
+.section-card-body{padding:.9rem 1rem}
+.subj-row{display:flex;align-items:center;gap:.65rem;margin-bottom:.65rem}
+.subj-row:last-child{margin-bottom:0}
+.subj-name{font-size:.78rem;font-weight:600;min-width:120px;color:#374151}
+.subj-bar-wrap{flex:1;background:#F3F4F6;border-radius:99px;height:10px;overflow:hidden}
+.subj-bar{height:100%;border-radius:99px;transition:width .6s ease}
+.subj-pct{font-size:.74rem;font-weight:700;min-width:32px;text-align:right}
+.rev-item{display:flex;gap:.65rem;align-items:flex-start;padding:.7rem 0;border-bottom:1px solid var(--border)}
+.rev-item:last-child{border-bottom:none}
+.rev-num{min-width:27px;height:27px;background:var(--red-l);color:var(--red);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.74rem;font-weight:700;flex-shrink:0}
+.rev-content .rev-title{font-size:.85rem;font-weight:700;color:#111827;margin-bottom:.18rem}
+.rev-content .rev-detail{font-size:.77rem;color:var(--gray);line-height:1.5}
+.medal-display{display:flex;gap:.45rem;flex-wrap:wrap}
+.medal{background:#fff;border:1.5px solid var(--border);border-radius:10px;padding:.45rem .65rem;font-size:.72rem;display:flex;align-items:center;gap:.3rem;color:#374151;font-weight:600}
+.medal.earned{border-color:var(--gold);background:var(--warn-l)}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%) translateY(100px);background:#111827;color:#fff;padding:.65rem 1.3rem;border-radius:99px;font-size:.85rem;font-weight:600;z-index:999;transition:transform .3s ease;white-space:nowrap;pointer-events:none}
+.toast.show{transform:translateX(-50%) translateY(0)}
+
+/* ── MODAL ── */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:200;padding:1rem;overflow-y:auto}
+.modal-overlay.open{display:flex;align-items:flex-start;justify-content:center}
+.modal-box{background:#fff;border-radius:20px;width:100%;max-width:540px;margin:auto;overflow:hidden;animation:slideUp .3s ease}
+.modal-header{background:var(--blue);color:#fff;padding:.95rem 1.1rem;display:flex;justify-content:space-between;align-items:center}
+.modal-header h3{font-size:.95rem;font-weight:700}
+.modal-close{background:none;border:none;color:#fff;font-size:1.4rem;cursor:pointer;padding:0;line-height:1}
+.modal-body{padding:1.1rem;max-height:70vh;overflow-y:auto}
+.modal-body p{font-size:.88rem;line-height:1.7;color:#374151;margin-bottom:.7rem}
+.modal-body strong{color:var(--blue)}
+
+.divider{border:none;border-top:1.5px solid var(--border);margin:.9rem 0}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+
+<div class="toast" id="toast"></div>
+
+<div class="modal-overlay" id="articleModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3 id="modalTitle">Artigo Completo</h3>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<div class="app-header" id="appHeader">
+  <div class="header-top">
+    <div>
+      <div class="app-title">Legislação PMPI · FCC</div>
+      <div class="app-subtitle">Estatuto &amp; Código de Ética</div>
+    </div>
+    <div class="streak-badge" id="streakBadge">🔥 <span id="streakCount">0</span></div>
+  </div>
+  <div class="score-row">
+    <div class="score-item"><div class="score-val green" id="hAcertos">0</div><div class="score-lbl">Acertos</div></div>
+    <div class="score-item"><div class="score-val red"   id="hErros">0</div><div class="score-lbl">Erros</div></div>
+    <div class="score-item"><div class="score-val gold"  id="hPct">—</div><div class="score-lbl">% Acerto</div></div>
+    <div class="score-item"><div class="score-val"       id="hRestantes">25</div><div class="score-lbl">Restantes</div></div>
+  </div>
+</div>
+
+<div class="progress-wrap" id="progressWrap" style="display:none">
+  <div class="progress-bar" id="progressBar" style="width:0%"></div>
+</div>
+<div class="progress-label" id="progressLabel" style="display:none">Questão 1 de 25 · 0% concluído</div>
+
+<!-- ══ WELCOME ══ -->
+<div class="screen active" id="screenWelcome">
+  <div class="welcome">
+    <div class="welcome-badge">🎯 Simulado FCC · 25 Questões</div>
+    <h1>Estatuto &amp; Código de Ética da PMPI</h1>
+    <p>Treino completo com explicações detalhadas, macetes de memorização, pegadinhas da FCC e revisão inteligente.</p>
+    <div class="laws-grid">
+      <div class="law-card"><div class="icon">⚖️</div><h3>Estatuto PM-PI</h3><p>Lei nº 3.808/1981</p></div>
+      <div class="law-card"><div class="icon">🛡️</div><h3>Código de Ética</h3><p>Lei nº 7.725/2022</p></div>
+    </div>
+    <div class="stats-preview">
+      <h3>Seu histórico</h3>
+      <div class="stat-row"><span>Última pontuação</span><strong id="prevScore">Nenhuma ainda</strong></div>
+      <div class="stat-row"><span>Favoritas salvas</span><strong id="prevFavs">0 questões</strong></div>
+      <div class="stat-row"><span>Sessões realizadas</span><strong id="prevSessions">0</strong></div>
+    </div>
+    <button class="btn btn-primary" onclick="startQuiz(false)" style="margin-bottom:.7rem">🚀 Iniciar Simulado</button>
+    <button class="btn btn-outline" onclick="startQuiz(false,true)" id="btnRetry" style="display:none;margin-bottom:.7rem">🔁 Refazer Questões Erradas</button>
+    <button class="btn btn-outline" onclick="reviewFavorites()" id="btnFavs" style="display:none">⭐ Revisar Favoritas (<span id="favCount">0</span>)</button>
+  </div>
+</div>
+
+<!-- ══ QUIZ ══ -->
+<div class="screen" id="screenQuiz">
+  <div class="quiz-wrap">
+
+    <div class="streak-row" id="streakDots"></div>
+
+    <div class="q-meta">
+      <span class="q-tag" id="qTag">Estatuto</span>
+      <span class="q-counter" id="qCounter">1 / 25</span>
+    </div>
+
+    <div class="action-row">
+      <button class="btn btn-outline btn-sm" id="btnFav" onclick="toggleFavorite()">⭐ Favoritar</button>
+      <button class="btn btn-outline btn-sm" onclick="showArticle()">📖 Ver artigo</button>
+    </div>
+
+    <div class="q-card"><h2 id="qText"></h2></div>
+
+    <div class="alts" id="altsWrap"></div>
+
+    <!-- RESPONDER button — shown after selecting, before confirming -->
+    <button class="btn btn-respond" id="btnRespond" onclick="confirmAnswer()">✅ Responder</button>
+
+    <!-- Feedback — shown after confirming -->
+    <div class="feedback-card" id="feedbackCard">
+      <div class="feedback-header" id="fbHeader">
+        <div class="feedback-icon" id="fbIcon"></div>
+        <div>
+          <div class="feedback-title" id="fbTitle"></div>
+          <div class="feedback-sub"   id="fbSub"></div>
+        </div>
+      </div>
+      <div class="feedback-body" id="fbBody"></div>
+    </div>
+
+    <!-- Bottom navigation -->
+    <div class="nav-bottom">
+      <!-- Next — shown only after confirming -->
+      <button class="btn btn-next" id="btnNext" style="display:none" onclick="nextQ()">Próxima questão →</button>
+      <button class="nav-prev-btn" id="btnPrev" onclick="prevQ()">← Questão anterior</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══ RESULTS ══ -->
+<div class="screen" id="screenResults">
+  <div class="results-wrap">
+    <div class="result-hero">
+      <div class="result-grade" id="rGrade">0,0</div>
+      <div class="result-pct"   id="rPct">0% de aproveitamento</div>
+      <div class="result-stars" id="rStars">☆☆☆☆☆</div>
+      <div class="result-time"  id="rTime">Tempo: 0 min</div>
+    </div>
+    <div class="result-grid">
+      <div class="result-stat"><div class="val val-green" id="rAcertos">0</div><div class="lbl">Acertos</div></div>
+      <div class="result-stat"><div class="val val-red"   id="rErros">0</div><div class="lbl">Erros</div></div>
+      <div class="result-stat"><div class="val val-gold"  id="rPrecisao">—</div><div class="lbl">Precisão</div></div>
+      <div class="result-stat"><div class="val"           id="rTotal">25</div><div class="lbl">Questões</div></div>
+    </div>
+    <div class="section-card">
+      <div class="section-card-header">🏅 Medalhas Conquistadas</div>
+      <div class="section-card-body"><div class="medal-display" id="medalDisplay"></div></div>
+    </div>
+    <div class="section-card">
+      <div class="section-card-header">📊 Diagnóstico por Assunto</div>
+      <div class="section-card-body" id="subjDiag"></div>
+    </div>
+    <div class="section-card" id="revPlanCard">
+      <div class="section-card-header">📋 O que você deve revisar</div>
+      <div class="section-card-body" id="revPlan"></div>
+    </div>
+    <div class="btn-row-3">
+      <button class="btn btn-primary" onclick="startQuiz(false)">🔄 Novo Simulado</button>
+      <button class="btn btn-gold"    onclick="startQuiz(false,true)" id="btnRetryResult">🎯 Refazer Questões Erradas</button>
+      <button class="btn btn-outline" onclick="showScreen('screenWelcome')">🏠 Tela inicial</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ══════════════ DATA ══════════════ */
+const QUESTIONS=[{id:1,law:'estatuto',subject:'Hierarquia',tag:'Estatuto · Lei 3.808/81',tagClass:'tag-estatuto',text:'De acordo com a Lei nº 3.808/1981 (Estatuto dos Policiais Militares do Piauí), a hierarquia militar é definida como:',opts:['A obediência passiva às ordens dos superiores, independentemente de seu conteúdo legal.','A ordenação da autoridade em níveis diferenciados dentro da estrutura da Polícia Militar, fundamentada na antiguidade e no posto ou graduação.','O conjunto de normas disciplinares que regulam a conduta dos policiais militares somente em serviço.','A relação de subordinação exclusiva entre praças e oficiais, não se aplicando entre militares de mesmo posto.','A prevalência da antiguidade sobre o posto ou graduação para fins de exercício da autoridade.'],correct:1,comment:'A hierarquia militar é a ordenação da autoridade em graus diferenciados dentro da estrutura da instituição. A alternativa A está incorreta porque a obediência tem limites legais — não é passiva. A C restringe indevidamente ao serviço. A D é errada porque a hierarquia se aplica a todos, inclusive entre iguais. A E inverte a relação — o posto/graduação prevalece sobre a antiguidade.',lawBox:{ref:'Estatuto PMPI · Lei nº 3.808/1981',text:'A hierarquia policial-militar é a ordenação da autoridade em níveis diferenciados dentro da estrutura da Polícia Militar do Piauí, por intermédio dos postos e das graduações.'},simple:'Hierarquia é a escada de comando: quem está em posto mais alto tem mais autoridade. Quando o posto é igual, desempata a antiguidade. Mas isso não significa obedecer qualquer ordem — se a ordem for ilegal, o militar deve recusar.',macete:'🪜 Pense numa escada: cada degrau é um posto. Quanto mais alto, mais autoridade. Mas a escada tem corrimão chamado "lei" — você não pode subir pisando na lei.',pegadinha:'A FCC frequentemente coloca "obediência passiva" ou "independentemente do conteúdo legal" como pegadinha. Hierarquia nunca significa obedecer ordens ilegais.',atencao:'⚠️ Hierarquia ≠ obediência irrestrita. A banca testa se o candidato sabe que ordens manifestamente ilegais devem ser recusadas.',article:'<strong>Hierarquia e Disciplina (Estatuto PMPI)</strong><p>A hierarquia e a disciplina são a base institucional da Polícia Militar do Piauí. A autoridade e a responsabilidade crescem com o posto ou graduação. A obediência é devida dentro dos limites da lei — ordens manifestamente ilegais não vinculam o subordinado.</p>'},{id:2,law:'etica',subject:'Valores militares',tag:'Código de Ética · Lei 7.725/22',tagClass:'tag-etica',text:'O Código de Ética e Disciplina dos Militares do Estado do Piauí (Lei nº 7.725/2022) estabelece como valores fundamentais dos militares estaduais, entre outros:',opts:['Eficiência, impessoalidade, moralidade, publicidade e eficiência.','Patriotismo, civismo, honra, lealdade, disciplina e hierarquia.','Soberania, cidadania, dignidade da pessoa humana e pluralismo político.','Legalidade, impessoalidade, moralidade, publicidade e eficiência.','Probidade, transparência, cortesia e eficiência no serviço público.'],correct:1,comment:'Os valores militares do Código de Ética PMPI são específicos da instituição: patriotismo, civismo, honra, lealdade, disciplina e hierarquia. As alternativas A, C e D trazem princípios do art. 37 CF (LIMPE) e fundamentos da República (art. 1°), que não se confundem com valores militares. A E traz princípios do serviço público geral.',lawBox:{ref:'Código de Ética PMPI · Lei nº 7.725/2022',text:'São valores fundamentais dos militares estaduais do Piauí: o patriotismo, o civismo, a honra, o culto às tradições históricas, a lealdade, a disciplina, a hierarquia e o amor à profissão.'},simple:'Os militares têm valores próprios, diferentes dos princípios do serviço público geral (LIMPE). Pense nos valores militares como o "DNA" da corporação: patriotismo, civismo, honra, lealdade, disciplina e hierarquia.',macete:'🇧🇷 PACH-LD: Patriotismo, Amor à profissão, Civismo, Honra, Lealdade, Disciplina. Visualize um soldado patriota com honra e lealdade, sempre disciplinado.',pegadinha:'A FCC é mestre em misturar os princípios do art. 37 CF (LIMPE) com os valores militares. Sempre que ver "legalidade, impessoalidade, moralidade..." em questão sobre valores militares — desconfie!',atencao:'⚠️ LIMPE é princípio da Administração Pública (CF art. 37). Valores militares são: patriotismo, civismo, honra, lealdade, disciplina, hierarquia. São conceitos DISTINTOS!',article:'<strong>Valores Fundamentais (Código de Ética · Lei 7.725/2022)</strong><p>O Código de Ética e Disciplina dos Militares do Estado do Piauí estabelece como valores fundamentais: patriotismo, civismo, honra, culto às tradições históricas, lealdade, disciplina, hierarquia e amor à profissão.</p>'},{id:3,law:'estatuto',subject:'Deveres militares',tag:'Estatuto · Lei 3.808/81',tagClass:'tag-estatuto',text:'Nos termos do Estatuto dos Policiais Militares do Piauí (Lei nº 3.808/1981), constituem deveres do policial militar, EXCETO:',opts:['Dedicação integral ao serviço policial-militar.','Respeito à dignidade da pessoa humana.','Lealdade às instituições e aos superiores hierárquicos.','Filiação obrigatória a entidade de classe representativa da corporação.','Probidade e honestidade no exercício das funções.'],correct:3,comment:'A filiação a entidade de classe não é dever do militar — ao contrário, a sindicalização é vedada pela CF. As demais alternativas (A, B, C, E) representam deveres genuínos: dedicação, respeito à dignidade, lealdade e probidade. A FCC gosta de usar "EXCETO" para testar o que NÃO é dever.',lawBox:{ref:'Estatuto PMPI · Lei nº 3.808/1981',text:'São deveres do policial-militar: dedicação ao serviço; respeito à dignidade da pessoa humana; lealdade às instituições; probidade e honestidade; respeito à hierarquia e à disciplina.'},simple:'Os deveres do militar são obrigações positivas. Sindicalizar-se não é dever — na verdade, a CF proíbe sindicato de militar. Essa é a "exceção" que a questão busca.',macete:'🚫 DEVER ≠ SINDICATO. Militar tem DEVER de servir, ter honra, ser leal. Mas NÃO TEM O DEVER (nem o direito) de se sindicalizar.',pegadinha:'Em questões com "EXCETO", a FCC coloca algo que parece razoável mas viola a CF. "Filiação obrigatória" é duplamente errada: não é dever e sindicato de militar é vedado.',atencao:'⚠️ Militar NÃO pode se sindicalizar (CF art. 142, §3°, IV). Essa vedação é absoluta e frequentemente cobrada pela FCC.',article:'<strong>Deveres do Policial Militar (Estatuto PMPI)</strong><p>São deveres do policial militar: dedicação integral ao serviço; respeito à dignidade da pessoa humana; lealdade às instituições democráticas e aos superiores; probidade e honestidade; respeito à hierarquia e à disciplina. A sindicalização e a greve são vedadas pela CF.</p>'},{id:4,law:'etica',subject:'Transgressão disciplinar',tag:'Código de Ética · Lei 7.725/22',tagClass:'tag-etica',text:'Segundo o Código de Ética e Disciplina dos Militares do Estado do Piauí (Lei nº 7.725/2022), a transgressão disciplinar é definida como:',opts:['Todo crime praticado pelo militar no exercício das suas funções, sujeito exclusivamente ao Código Penal Militar.','Qualquer ação ou omissão contrária ao dever militar, distinguindo-se dos crimes militares e das contravenções penais.','Apenas as condutas praticadas durante o serviço, não se aplicando à vida particular do militar.','A violação exclusivamente dos valores de hierarquia e disciplina, não abrangendo outros deveres.','Todo descumprimento de ordem escrita de superior hierárquico, ainda que no âmbito particular.'],correct:1,comment:'A transgressão disciplinar é ação ou omissão contrária ao dever militar que não constitua crime militar ou contravenção penal. A alternativa A confunde com crime. A C limita indevidamente ao serviço. A D restringe à hierarquia/disciplina quando qualquer violação de dever pode ser transgressão. A E é incorreta pois nem todo descumprimento de ordem escrita é transgressão.',lawBox:{ref:'Código de Ética PMPI · Lei nº 7.725/2022',text:'Transgressão disciplinar é toda ação ou omissão contrária ao dever policial-militar, no serviço ou fora dele, ressalvadas as situações previstas no Código Penal Militar e na legislação pertinente.'},simple:'Transgressão disciplinar é a "infração administrativa" do militar — algo que errou mas que não chega a ser crime. Pode acontecer dentro ou fora do serviço.',macete:'⚖️ TRI-ESFERA: Crime Penal | Crime Militar | Transgressão Disciplinar. São três coisas distintas. Transgressão = não é crime, é violação de dever funcional.',pegadinha:'A FCC gosta de colocar "somente durante o serviço" para confundir. Transgressão pode ocorrer DENTRO e FORA do serviço.',atencao:'⚠️ Transgressão disciplinar ≠ crime militar. A responsabilidade administrativa é independente das esferas penal e civil.',article:'<strong>Transgressão Disciplinar (Código de Ética · Lei 7.725/2022)</strong><p>Transgressão disciplinar é toda ação ou omissão contrária ao dever policial-militar, mesmo fora do serviço. Não se confunde com crime militar. A transgressão é apurada em processo disciplinar interno e a responsabilidade administrativa é independente das esferas penal e civil.</p>'},{id:5,law:'estatuto',subject:'Praças',tag:'Estatuto · Lei 3.808/81',tagClass:'tag-estatuto',text:'Considerando a hierarquia das graduações das praças na Polícia Militar do Piauí, em ordem CRESCENTE de hierarquia, assinale a alternativa correta:',opts:['Soldado, Cabo, 1° Sargento, 2° Sargento, 3° Sargento, Subtenente.','Soldado, Cabo, 3° Sargento, 2° Sargento, 1° Sargento, Subtenente.','Cabo, Soldado, 3° Sargento, 2° Sargento, 1° Sargento, Subtenente.','Soldado, 3° Sargento, 2° Sargento, 1° Sargento, Cabo, Subtenente.','Soldado, Cabo, Subtenente, 3° Sargento, 2° Sargento, 1° Sargento.'],correct:1,comment:'A ordem hierárquica crescente é: Soldado → Cabo → 3° Sargento → 2° Sargento → 1° Sargento → Subtenente. A alternativa A inverte a ordem dos sargentos. A C coloca Cabo acima de Soldado erroneamente. A D coloca Cabo acima dos sargentos. A E coloca Subtenente no meio da hierarquia.',lawBox:{ref:'Estatuto PMPI · Lei nº 3.808/1981',text:'As graduações das praças, em ordem hierárquica crescente, são: Soldado, Cabo, 3° Sargento, 2° Sargento, 1° Sargento e Subtenente.'},simple:'Pense nos sargentos como um ranking onde o 3° é o mais baixo e o 1° é o mais alto — ao contrário do que parece intuitivo! Soldado → Cabo → 3°, 2°, 1° Sargento → Subtenente.',macete:'🪖 SC-3-2-1-Sub: Soldado, Cabo, 3°Sgt, 2°Sgt, 1°Sgt, Subtenente. O número do sargento é DECRESCENTE na hierarquia — 3° é o menor, 1° é o maior.',pegadinha:'A FCC SEMPRE coloca a ordem dos sargentos de forma invertida. Grave: 3° Sargento = mais baixo; 1° Sargento = mais alto entre os sargentos.',atencao:'⚠️ O número do sargento é INVERSAMENTE proporcional à hierarquia: 3° Sgt < 2° Sgt < 1° Sgt. Isso cai em praticamente todo concurso PM.',article:'<strong>Hierarquia das Praças (Estatuto PMPI)</strong><p>Graduações das praças da PMPI em ordem crescente: Soldado → Cabo → 3° Sargento → 2° Sargento → 1° Sargento → Subtenente. O Subtenente é a graduação mais elevada das praças.</p>'},{id:6,law:'estatuto',subject:'Postos de oficiais',tag:'Estatuto · Lei 3.808/81',tagClass:'tag-estatuto',text:'Conforme o Estatuto dos Policiais Militares do Piauí, o posto mais elevado na hierarquia da Polícia Militar do Piauí é o de:',opts:['Tenente-Coronel.','General de Brigada.','Coronel.','Major.','Capitão.'],correct:2,comment:'O posto mais alto da PM estadual é o de Coronel. Diferentemente das Forças Armadas (onde há Generais), as PMs estaduais têm como posto máximo o de Coronel. General de Brigada existe no Exército, não nas PMs estaduais.',lawBox:{ref:'Estatuto PMPI · Lei nº 3.808/1981',text:'Os postos de oficiais, em ordem hierárquica crescente, são: 2° Tenente, 1° Tenente, Capitão, Major, Tenente-Coronel e Coronel. O Coronel é o posto mais elevado da Polícia Militar do Piauí.'},simple:'Na PM estadual, a hierarquia vai até o Coronel. No Exército existe General — mas na PM do seu estado, não existe esse posto.',macete:'🎖️ PM estadual: 2°Ten → 1°Ten → Cap → Maj → Ten-Cel → CEL (topo). General existe no Exército. Coronel é o topo da PM.',pegadinha:'A FCC pode colocar "General" como alternativa — esse posto NÃO EXISTE em PMs estaduais. A banca testa se o candidato confunde hierarquia das FA com a das PMs.',atencao:'⚠️ Forças Armadas têm Generais; PMs estaduais não. O posto máximo das PMs estaduais é o Coronel.',article:'<strong>Postos de Oficiais da PMPI</strong><p>Hierarquia dos oficiais (crescente): 2° Tenente → 1° Tenente → Capitão → Major → Tenente-Coronel → Coronel (posto máximo). Não existe General nas Polícias Militares estaduais.</p>'},{id:7,law:'etica',subject:'Punições disciplinares',tag:'Código de Ética · Lei 7.725/22',tagClass:'tag-etica',text:'De acordo com o Código de Ética e Disciplina dos Militares do Estado do Piauí (Lei nº 7.725/2022), as punições disciplinares aplicáveis aos militares estaduais, em ordem CRESCENTE de gravidade, são:',opts:['Advertência, Repreensão, Prisão, Licenciamento ex officio, Exclusão a bem da disciplina.','Repreensão, Advertência, Detenção, Prisão, Reforma administrativa, Demissão.','Advertência, Detenção, Prisão, Exclusão a bem da disciplina, Demissão.','Repreensão, Prisão, Suspensão, Demissão, Cassação de aposentadoria.','Advertência, Repreensão, Detenção, Prisão, Licenciamento ex officio, Exclusão a bem da disciplina.'],correct:4,comment:'A ordem correta é: Advertência → Repreensão → Detenção → Prisão → Licenciamento ex officio → Exclusão a bem da disciplina. A A pula a Detenção. A B inverte Repreensão e Advertência. A C pula a Repreensão. A D usa "Suspensão" e "Demissão", termos do direito administrativo civil, não do Estatuto PM.',lawBox:{ref:'Código de Ética PMPI · Lei nº 7.725/2022',text:'As punições disciplinares, em ordem crescente de gravidade, são: I – Advertência; II – Repreensão; III – Detenção; IV – Prisão; V – Licenciamento ex officio; VI – Exclusão a bem da disciplina.'},simple:'Pense nas punições como degraus de uma escada crescente: Advertência → Repreensão → Detenção → Prisão → Licenciamento → Exclusão.',macete:'🪜 AR-DE-PRI-LIC-EX: Advertência, Repreensão, DEtenção, PRIsão, LICenciamento, EXclusão. Escada crescente de punição.',pegadinha:'A FCC frequentemente troca a ordem de Advertência e Repreensão ou insere "Demissão" e "Suspensão", que são termos do direito civil, não do Estatuto PM.',atencao:'⚠️ Detenção e Prisão são punições DISTINTAS. A ordem correta é Detenção ANTES da Prisão. O termo correto é "Exclusão a bem da disciplina", não "demissão".',article:'<strong>Punições Disciplinares (Código de Ética · Lei 7.725/2022)</strong><p>Em ordem crescente de gravidade: 1° Advertência | 2° Repreensão | 3° Detenção (1 a 30 dias) | 4° Prisão (1 a 30 dias) | 5° Licenciamento ex officio | 6° Exclusão a bem da disciplina.</p>'},{id:8,law:'estatuto',subject:'Inatividade',tag:'Estatuto · Lei 3.808/81',tagClass:'tag-estatuto',text:'Segundo o Estatuto dos Policiais Militares do Piauí, a transferência para a reserva remunerada, diferentemente da reforma, caracteriza-se por:',opts:['Ser definitiva e impedir qualquer retorno ao serviço ativo.','Ser aplicada apenas em casos de incapacidade física permanente.','Manter o militar vinculado à corporação, podendo ser convocado ao serviço ativo em caso de necessidade.','Extinguir todos os vínculos do militar com a Polícia Militar.','Ser aplicada apenas a militares com mais de 35 anos de serviço.'],correct:2,comment:'A reserva remunerada mantém o vínculo com a corporação: o militar pode ser convocado de volta ao serviço ativo. Já a reforma é definitiva — o militar reformado não pode ser chamado de volta. A A descreve a reforma. A B descreve hipótese de reforma por incapacidade. A D descreve os efeitos da reforma. A E inventa critério de tempo.',lawBox:{ref:'Estatuto PMPI · Lei nº 3.808/1981',text:'O militar na reserva remunerada está sujeito à prestação de serviço ativo, podendo ser convocado para o serviço ativo pelo Comandante-Geral. O militar reformado está definitivamente afastado do serviço ativo.'},simple:'Reserva = pausa (pode voltar). Reforma = aposentadoria definitiva (não volta). O militar na reserva ainda faz parte da PM — o reformado saiu de vez.',macete:'🔄 RESERVA = REVERSÍVEL (pode ser convocado). 🏁 REFORMA = FINAL (definitivo, não volta ao serviço ativo).',pegadinha:'A FCC inverte os conceitos: coloca a reserva como definitiva e a reforma como reversível. Grave: reserva (pode voltar) e reforma (definitivo).',atencao:'⚠️ Reserva ≠ Reforma. Na RESERVA: ainda é militar, pode ser convocado. Na REFORMA: afastamento definitivo. Essa distinção cai muito.',article:'<strong>Inatividade: Reserva e Reforma (Estatuto PMPI)</strong><p>Reserva Remunerada: o militar recebe remuneração, permanece vinculado à corporação e pode ser convocado ao serviço ativo.</p><p>Reforma: afastamento definitivo. O militar reformado não pode ser convocado de volta. Pode ocorrer por tempo de serviço, incapacidade física/mental, idade ou ex officio.</p>'},{id:9,law:'etica',subject:'Processo disciplinar',tag:'Código de Ética · Lei 7.725/22',tagClass:'tag-etica',text:'Nos termos do Código de Ética e Disciplina dos Militares do Estado do Piauí (Lei nº 7.725/2022), o contraditório e a ampla defesa no processo disciplinar militar:',opts:['São dispensados nos casos de transgressões gravíssimas, pela urgência e gravidade do caso.','Aplicam-se apenas nas penas de Licenciamento ex officio e Exclusão a bem da disciplina.','São garantidos em qualquer processo disciplinar, por força da Constituição Federal.','Dependem de previsão expressa no Código de Ética para serem exercidos.','São substituídos pelo princípio da hierarquia, que permite ao superior punir o subordinado diretamente.'],correct:2,comment:'O contraditório e a ampla defesa são garantias constitucionais (CF art. 5°, LV) que se aplicam em QUALQUER processo disciplinar, inclusive os militares. A A é flagrantemente inconstitucional. A B restringe indevidamente. A D inverte a lógica — as garantias constitucionais independem de lei ordinária. A E viola o devido processo legal.',lawBox:{ref:'CF/88 art. 5°, LV + Código de Ética PMPI',text:'Aos litigantes, em processo judicial ou administrativo, e aos acusados em geral são assegurados o contraditório e ampla defesa, com os meios e recursos a ela inerentes. (CF art. 5°, LV)'},simple:'Contraditório e ampla defesa são direitos de QUALQUER acusado — militar ou não. Nenhuma lei pode tirar esses direitos, porque estão na Constituição.',macete:'🛡️ CF art. 5°, LV: Contraditório + Ampla Defesa = garantias constitucionais. SEMPRE se aplicam. Sem exceção para militares.',pegadinha:'A FCC cria exceções fictícias como "transgressão gravíssima dispensa contraditório". Tudo errado. CF não admite exceções para garantias fundamentais.',atencao:'⚠️ Não existe punição disciplinar válida sem contraditório e ampla defesa. Isso é garantia CONSTITUCIONAL, não depende de lei ordinária.',article:'<strong>Contraditório e Ampla Defesa no Processo Disciplinar</strong><p>A CF/88, art. 5°, LV, garante o contraditório e a ampla defesa em qualquer processo administrativo, incluindo o militar. Qualquer punição sem observância dessas garantias é nula de pleno direito.</p>'},{id:10,law:'estatuto',subject:'Estabilidade',tag:'Estatuto · Lei 3.808/81',tagClass:'tag-estatuto',text:'De acordo com o Estatuto dos Policiais Militares do Piauí, o policial militar adquire estabilidade no serviço ativo após:',opts:['1 (um) ano de efetivo exercício no cargo.','2 (dois) anos de efetivo exercício no cargo.','3 (três) anos de efetivo exercício no cargo.','5 (cinco) anos de efetivo exercício no cargo.','10 (dez) anos de efetivo exercício no cargo.'],correct:2,comment:'A estabilidade é adquirida após 3 (três) anos de efetivo exercício, conforme o Estatuto PMPI e o art. 42 da CF/88 (que aplica subsidiariamente o art. 41 CF). O prazo de 3 anos é o mesmo do servidor público estável.',lawBox:{ref:'Estatuto PMPI · Lei nº 3.808/1981 + CF/88 art. 42',text:'O policial-militar adquire estabilidade após três anos de efetivo exercício, nos termos do art. 41 da Constituição Federal, aplicado por força do art. 42 da CF/88.'},simple:'Três anos de serviço = estabilidade. Mesma regra do servidor público civil. Antes dos 3 anos, o militar pode ser exonerado mais facilmente. Depois, precisa de processo para ser desligado.',macete:'🔒 3 ANOS = ESTABILIDADE. Válido para servidor civil e militar. Três anos = você está "trancado" no cargo.',pegadinha:'A FCC coloca "2 anos" ou "5 anos" como distratores. A resposta é sempre 3 anos — mesmo prazo do servidor público civil.',atencao:'⚠️ Prazo de estabilidade: 3 ANOS de efetivo exercício. Não confundir com o prazo do estágio probatório anterior à EC 19/1998 (que era de 2 anos).',article:'<strong>Estabilidade do Policial Militar</strong><p>O policial militar adquire estabilidade após 3 (três) anos de efetivo exercício no serviço ativo. Durante o estágio probatório, pode ser exonerado mediante avaliação de desempenho insatisfatória, observado o devido processo legal.</p>'},{id:11,law:'etica',subject:'Etica profissional',tag:'Código de Ética · Lei 7.725/22',tagClass:'tag-etica',text:'O Código de Ética e Disciplina dos Militares do Estado do Piauí (Lei nº 7.725/2022) determina que o militar, no exercício de suas funções e em sua vida particular, deve pautar sua conduta:',opts:['Apenas pelas normas regulamentares internas da corporação, sem vínculo com a legislação civil.','Pelos valores, princípios e normas da instituição, sendo sua vida particular inteiramente imune ao controle disciplinar.','Pelos valores militares e pelas normas legais, respondendo disciplinarmente inclusive por atos praticados fora do serviço que violem o decoro da classe.','Somente pelas normas penais militares, já que as demais transgressões competem ao judiciário.','Pelos valores institucionais, mas apenas quando estiver fardado e no exercício do serviço.'],correct:2,comment:'O militar está sujeito ao controle disciplinar dentro e fora do serviço, quando seu comportamento afetar o decoro da classe. A B afirma que a vida particular é imune — ERRADO. A E limita ao uniforme e ao serviço — errado.',lawBox:{ref:'Código de Ética PMPI · Lei nº 7.725/2022',text:'O militar estadual é responsável pela observância dos valores e deveres éticos no serviço e fora dele, respondendo disciplinarmente por atos praticados na vida particular que atentem contra o decoro da classe.'},simple:'O militar "veste a farda" 24 horas por dia — mesmo fora de serviço, deve se comportar de forma digna. Se fizer algo desonroso na vida particular, pode ser punido pela corporação.',macete:'👮 MILITAR = 24H. Não existe "horário de trabalho" para a conduta ética. Dentro ou fora da farda, o militar deve honrar os valores da corporação.',pegadinha:'A FCC coloca "apenas no serviço" ou "apenas quando fardado". O controle disciplinar alcança a vida PARTICULAR quando o ato compromete o decoro da classe.',atencao:'⚠️ Atos particulares TAMBÉM geram responsabilidade disciplinar quando afetam o decoro da classe militar. Não existe imunidade disciplinar na vida pessoal.',article:'<strong>Conduta Ética dentro e fora do serviço</strong><p>O Código de Ética dos Militares do Piauí estabelece que o militar é responsável por sua conduta ética tanto no serviço quanto fora dele. Atos fora do serviço que atentem contra o decoro da classe podem gerar responsabilidade disciplinar.</p>'},{id:12,law:'estatuto',subject:'Acumulacao de cargos',tag:'Estatuto · Lei 3.808/81',tagClass:'tag-estatuto',text:'Sobre a acumulação de cargos públicos pelo policial militar ativo, nos termos do Estatuto dos Policiais Militares do Piauí e da Constituição Federal, é correto afirmar:',opts:['É permitida a acumulação de qualquer cargo público com o de policial militar ativo, desde que haja compatibilidade de horários.','É vedada em qualquer hipótese, não se admitindo exceção para o militar estadual.','É permitida excepcionalmente a acumulação com um cargo de professor, observada a compatibilidade de horários.','É permitida apenas para cargos de saúde ou de magistério, sem restrição de carga horária.','É permitida com qualquer cargo comissionado, independentemente da carga horária.'],correct:2,comment:'Para militares estaduais, a acumulação é VEDADA em regra, mas há exceção expressa: um cargo de professor + cargo de militar. A A erra porque não é qualquer cargo. A B erra ao dizer "qualquer hipótese". A D é incorreta — saúde não está na exceção para militares estaduais. A E é incorreta — cargo comissionado não é a exceção prevista.',lawBox:{ref:'CF/88 art. 42 + art. 37, XVI',text:'É vedada a acumulação remunerada de cargos públicos. Para militares estaduais, aplica-se a exceção de acumulação com um cargo de professor, observada a compatibilidade de horários.'},simple:'Militar ativo pode acumular com cargo de PROFESSOR (se compatível de horário). A exceção de saúde é para servidores civis, não para militares estaduais.',macete:'📚 MILITAR + PROFESSOR = PERMITIDO (horários compatíveis). MILITAR + QUALQUER OUTRO = VEDADO. A exceção do militar é só o magistério.',pegadinha:'A FCC coloca "saúde" como exceção para militares — isso vale para servidores civis, não militares. Para o militar, a exceção é apenas o magistério.',atencao:'⚠️ A exceção de acumulação para militar é: cargo militar + cargo de PROFESSOR com compatibilidade de horários. Saúde não se aplica.',article:'<strong>Acumulação de Cargos pelo Militar Estadual</strong><p>A CF/88 veda a acumulação remunerada de cargos. Para militares estaduais, a principal exceção é a acumulação do cargo militar com um cargo de professor, desde que haja compatibilidade de horários.</p>'},{id:13,law:'etica',subject:'Uso da forca',tag:'Código de Ética · Lei 7.725/22',tagClass:'tag-etica',text:'De acordo com o Código de Ética e Disciplina dos Militares do Estado do Piauí, o uso da força pelo policial militar deve ser:',opts:['Irrestrito, quando necessário para o cumprimento da missão institucional.','Proporcional, necessário e progressivo, respeitando os direitos humanos e a dignidade da pessoa.','Autorizado apenas nas situações de flagrante delito, vedado em qualquer outra hipótese.','Discricionário, ficando ao arbítrio do comandante da operação a dosagem da força utilizada.','Limitado ao uso da força física, vedando-se o uso de armamento pela PM estadual.'],correct:1,comment:'O uso da força deve ser proporcional, necessário e progressivo. A A diz "irrestrito" — ERRADO, o uso da força tem limites legais. A C restringe ao flagrante — errado. A D diz "discricionário ao arbítrio" — errado, deve seguir protocolos e a lei. A E é absurda — PM usa armamento.',lawBox:{ref:'Código de Ética PMPI · Lei nº 7.725/2022',text:'O militar estadual deve empregar a força de forma proporcional, necessária e progressiva, respeitando a dignidade da pessoa humana e os direitos fundamentais, usando a mínima força necessária para alcançar o resultado legítimo.'},simple:'Uso da força tem três palavras-chave: proporcional (compatível com a ameaça), necessário (só quando precisar) e progressivo (aumenta gradualmente).',macete:'🎚️ PNP: Proporcional + Necessário + Progressivo. Pense num termostato: aumenta apenas o necessário, proporcionalmente à ameaça, de forma gradual.',pegadinha:'A FCC adora "irrestrito" ou "ao arbítrio". Uso da força nunca é irrestrito — tem parâmetros legais e protocolos obrigatórios.',atencao:'⚠️ Os três pilares do uso da força: PROPORCIONAL + NECESSÁRIO + PROGRESSIVO. Qualquer alternativa que diga "irrestrito" ou "arbítrio" está errada.',article:'<strong>Uso da Força (Código de Ética · Lei 7.725/2022)</strong><p>O policial militar deve utilizar a força de forma: Proporcional (compatível com a ameaça), Necessária (quando outros meios não forem suficientes) e Progressiva (escalonada do menor para o maior nível).</p>'},{id:14,law:'estatuto',subject:'Demissao e exclusao',tag:'Estatuto · Lei 3.808/81',tagClass:'tag-estatuto',text:'Segundo o Estatuto dos Policiais Militares do Piauí, a exclusão/demissão do policial militar:',opts:['Pode ser aplicada diretamente pelo Comandante de Batalhão, sem necessidade de processo administrativo.','Equivale ao licenciamento ex officio, sendo penas de mesma natureza e gravidade.','Somente pode ocorrer após processo administrativo disciplinar com garantia do contraditório e da ampla defesa.','Aplica-se somente a praças, não se estendendo aos oficiais da corporação.','É automática após condenação criminal, independentemente do trânsito em julgado da sentença.'],correct:2,comment:'A demissão somente pode ocorrer mediante processo administrativo disciplinar com contraditório e ampla defesa (CF art. 5°, LIV e LV). A A viola o devido processo legal. A B erra — licenciamento e exclusão têm gravidades distintas. A D erra — aplica-se a todos. A E erra — não é automática.',lawBox:{ref:'Estatuto PMPI + CF/88 art. 5°, LIV e LV',text:'Ninguém será privado da liberdade ou de seus bens sem o devido processo legal (LIV). Aos litigantes, em processo judicial ou administrativo, são assegurados o contraditório e ampla defesa (LV).'},simple:'Para demitir um militar, precisa de processo. Não existe demissão sem direito de defesa. É garantia da Constituição.',macete:'⚖️ DPL = Devido Processo Legal. Qualquer punição grave exige: processo + contraditório + ampla defesa. Sem isso = NULO.',pegadinha:'A FCC coloca "pode ser aplicada diretamente" ou "é automática" para punições graves — sempre errado. Punições que implicam perda do cargo sempre exigem processo.',atencao:'⚠️ Demissão/exclusão de militar SEMPRE exige processo administrativo com contraditório e ampla defesa. Não existe punição automática para perda de cargo.',article:'<strong>Demissão do Policial Militar</strong><p>A exclusão/demissão somente pode ser imposta após processo administrativo que assegure: notificação formal, contraditório, ampla defesa, produção de provas e decisão fundamentada. Qualquer punição sem observância do devido processo legal é nula.</p>'},{id:15,law:'etica',subject:'Relacao com o cidadao',tag:'Código de Ética · Lei 7.725/22',tagClass:'tag-etica',text:'O Código de Ética dos Militares do Estado do Piauí determina que, na relação com o cidadão, o policial militar deve:',opts:['Priorizar a eficiência operacional em detrimento do respeito à dignidade, quando necessário para a missão.','Tratar o cidadão com respeito, cortesia e urbanidade, independentemente de qualquer condição pessoal.','Exigir do cidadão identificação prévia antes de qualquer abordagem ou interação.','Limitar o atendimento ao cidadão às situações de evidente infração penal em andamento.','Adotar postura rígida e impositiva em todas as interações, para demonstrar a autoridade institucional.'],correct:1,comment:'O Código de Ética impõe o dever de tratar o cidadão com respeito, cortesia e urbanidade, independentemente de qualquer condição pessoal. A A viola princípios constitucionais. A C inverte a lógica. A D limita o atendimento. A E confunde autoridade com truculência.',lawBox:{ref:'Código de Ética PMPI · Lei nº 7.725/2022',text:'É dever do militar estadual tratar o cidadão com respeito, cortesia e urbanidade, sem qualquer discriminação de raça, cor, sexo, religião, origem, condição social ou qualquer outra forma de distinção.'},simple:'Policial deve tratar todo mundo bem — rico ou pobre, qualquer raça, cor ou religião. Educação e respeito são obrigação, não favor.',macete:'🤝 3U: Urbanidade + respeito + cOrtesia = profissionalismo. SEM discriminação de QUALQUER natureza.',pegadinha:'A FCC pode colocar "postura rígida e impositiva" como forma correta de exercer autoridade. Errado: autoridade não se confunde com truculência.',atencao:'⚠️ Tratamento desigual ao cidadão com base em raça, cor, sexo, religião ou condição social é transgressão disciplinar E pode configurar crime.',article:'<strong>Relação com o Cidadão (Código de Ética · Lei 7.725/2022)</strong><p>O policial militar deve: tratar com respeito, cortesia e urbanidade; não discriminar por raça, cor, sexo, religião, origem ou condição social; respeitar a dignidade da pessoa humana em todas as situações.</p>'},{id:16,law:'estatuto',subject:'Interrupcao de ferias',tag:'Estatuto · Lei 3.808/81',tagClass:'tag-estatuto',text:'Nos termos do Estatuto dos Policiais Militares do Piauí, as férias do policial militar:',opts:['São irrenunciáveis e não podem ser interrompidas em nenhuma hipótese.','Podem ser interrompidas por conveniência do serviço, sendo o período restante usufruído em data oportuna.','Devem ser gozadas obrigatoriamente de 30 em 30 dias consecutivos, sem possibilidade de parcelamento.','São concedidas apenas após 2 anos de efetivo serviço, diferentemente do servidor público civil.','Não são remuneradas no primeiro ano de serviço.'],correct:1,comment:'As férias do militar podem ser interrompidas por necessidade do serviço, sendo o período restante gozado em data a ser definida. A A erra — férias militares PODEM ser interrompidas. A C erra ao proibir parcelamento. As D e E inventam regras que não existem.',lawBox:{ref:'Estatuto PMPI · Lei nº 3.808/1981',text:'O policial-militar tem direito a férias anuais remuneradas. As férias podem ser interrompidas por conveniência do serviço, por determinação do Comandante-Geral, devendo o período remanescente ser usufruído em época oportuna.'},simple:'Férias de militar funcionam diferente das da iniciativa privada. No serviço público militar, o Comandante pode chamar de volta se precisar. O período que sobrou é garantido para depois.',macete:'⚙️ SERVIÇO PÚBLICO MILITAR: férias podem ser interrompidas. A necessidade do SERVIÇO prevalece. O período restante é garantido.',pegadinha:'A FCC pode colocar "irrenunciáveis e não podem ser interrompidas" — isso se aplica às férias trabalhistas privadas, não às do militar.',atencao:'⚠️ Férias militares podem ser interrompidas por necessidade do serviço. Essa é diferença importante em relação às férias do trabalhador privado.',article:'<strong>Férias do Policial Militar (Estatuto PMPI)</strong><p>O policial militar tem direito a férias anuais remuneradas. As férias podem ser interrompidas por conveniência do serviço. O período não usufruído deve ser concedido em data oportuna.</p>'},{id:17,law:'etica',subject:'Corrupcao e suborno',tag:'Código de Ética · Lei 7.725/22',tagClass:'tag-etica',text:'Conforme o Código de Ética e Disciplina dos Militares do Estado do Piauí, receber vantagem indevida em razão do cargo ou aceitar promessa de vantagem para praticar ou omitir ato de ofício constitui:',opts:['Mera irregularidade administrativa, punível apenas com advertência.','Transgressão disciplinar de natureza leve, sujeita a detenção de até 15 dias.','Transgressão disciplinar gravíssima, podendo ensejar a exclusão a bem da disciplina, além de responsabilidade penal.','Conduta penalmente neutra, sujeita apenas ao controle interno da corporação.','Falta disciplinar de natureza média, vedada a cumulação com sanção penal.'],correct:2,comment:'Receber ou aceitar vantagem indevida em razão do cargo é transgressão gravíssima (corrupção passiva), configurando também crime (CP art. 317). O Código de Ética prevê como punição a exclusão a bem da disciplina, sem prejuízo da responsabilidade penal. A A minimiza a conduta. B e E subestimam a gravidade. A D nega a responsabilidade penal, o que é flagrantemente errado.',lawBox:{ref:'Código de Ética PMPI · Lei nº 7.725/2022 + CP art. 317',text:'Constituem transgressões disciplinares de natureza gravíssima: solicitar ou receber, para si ou para outrem, direta ou indiretamente, vantagem indevida em razão do cargo.'},simple:'Propina é crime E transgressão gravíssima ao mesmo tempo. O militar que aceita suborno responde nas três esferas: penal, civil e disciplinar.',macete:'🚨 CORRUPÇÃO = TRIPLA PUNIÇÃO: Penal + Civil + Disciplinar. Gravíssima em TODAS as esferas.',pegadinha:'A FCC cria alternativas que dizem "sujeita apenas ao controle interno" ou "vedada cumulação com sanção penal". Errado — as responsabilidades são INDEPENDENTES e CUMULATIVAS.',atencao:'⚠️ Corrupção = transgressão GRAVÍSSIMA + crime (CP art. 317). As esferas administrativa e penal são INDEPENDENTES.',article:'<strong>Corrupção e Vantagem Indevida</strong><p>Solicitar ou receber vantagem indevida em razão do cargo é transgressão GRAVÍSSIMA e crime (CP art. 317 — corrupção passiva). O militar responde: disciplinarmente (exclusão), penalmente e civilmente. As três esferas são independentes e cumulativas.</p>'},{id:18,law:'estatuto',subject:'Assistencia social',tag:'Estatuto · Lei 3.808/81',tagClass:'tag-estatuto',text:'De acordo com o Estatuto dos Policiais Militares do Piauí, os direitos dos policiais militares incluem:',opts:['Direito de greve em situações excepcionais, quando esgotados os meios de negociação coletiva.','Direito à sindicalização para fins exclusivamente previdenciários.','Direito à moradia, à saúde, à assistência social e à educação, nos termos previstos em lei.','Direito a acumular cargos públicos livremente, desde que não haja conflito de horários.','Direito de recusar ordens do superior hierárquico quando discordar das razões apresentadas.'],correct:2,comment:'O Estatuto prevê como direitos: moradia, saúde, assistência social, educação e outros benefícios. As alternativas A e B são vedadas pela CF (art. 142, §3°, IV). A D erra — acumulação é restrita. A E viola a hierarquia.',lawBox:{ref:'Estatuto PMPI · Lei nº 3.808/1981',text:'São direitos do policial-militar, entre outros: moradia adequada; assistência médica, hospitalar, odontológica e social; educação e ensino profissionalizante; auxílio-transporte e auxílio-alimentação.'},simple:'Direitos sociais dos militares incluem saúde, moradia, assistência social. O que é vedado: greve e sindicato.',macete:'✅ Direitos do Militar: SAÚDE + MORADIA + ASSISTÊNCIA + EDUCAÇÃO. ❌ Vedado: greve, sindicato, livre acumulação.',pegadinha:'A FCC inclui greve ou sindicalização como "direitos". Essas são VEDAÇÕES constitucionais expressas — nunca são direitos.',atencao:'⚠️ Greve e sindicalização são PROIBIDAS para militares (CF art. 142, §3°, IV). Qualquer alternativa que diga que militar tem direito a greve está ERRADA.',article:'<strong>Direitos do Policial Militar</strong><p>Direitos: moradia, assistência médica, assistência social (ao militar e sua família), educação e ensino profissional, remuneração conforme posto/graduação. Vedados: greve, sindicalização e filiação a partido (enquanto ativo).</p>'},{id:19,law:'etica',subject:'Dever de sigilo',tag:'Código de Ética · Lei 7.725/22',tagClass:'tag-etica',text:'O Código de Ética e Disciplina dos Militares do Estado do Piauí (Lei nº 7.725/2022) prevê, em relação ao dever de sigilo do policial militar:',opts:['O militar pode divulgar informações sigilosas de operações quando acreditar que a sociedade tem direito a saber.','O dever de sigilo cessa com o desligamento do militar da corporação.','O militar deve guardar sigilo sobre assuntos relacionados ao serviço, mesmo após o desligamento da corporação.','O dever de sigilo aplica-se apenas a informações classificadas como ultrassecretas.','O militar pode revelar informações sigilosas à imprensa, desde que não identifique a corporação.'],correct:2,comment:'O dever de sigilo persiste mesmo após o desligamento da corporação. A A viola o dever de sigilo com argumento de interesse público. A B erra ao dizer que o sigilo cessa com o desligamento — ao contrário, persiste. A D restringe indevidamente ao "ultrassecreto". A E viola flagrantemente o dever.',lawBox:{ref:'Código de Ética PMPI · Lei nº 7.725/2022',text:'É dever do militar manter sigilo sobre assuntos relacionados ao serviço, às operações, aos meios e métodos empregados pela corporação, mesmo após o desligamento das fileiras, salvo quando autorizado pela autoridade competente.'},simple:'Sigilo no quartel não tem prazo de validade. Mesmo depois de aposentado ou demitido, o ex-militar não pode contar segredos da corporação.',macete:'🔒 SIGILO = VITALÍCIO. Mesmo após sair da PM, o ex-militar mantém o dever de sigilo. "Entrei sabendo, saí calado."',pegadinha:'A FCC coloca que o sigilo "cessa com o desligamento". Errado — o sigilo é permanente para informações de serviço.',atencao:'⚠️ O dever de sigilo persiste MESMO APÓS o desligamento da corporação. Não existe prazo para o fim do sigilo.',article:'<strong>Dever de Sigilo (Código de Ética · Lei 7.725/2022)</strong><p>O militar deve manter sigilo sobre operações, meios, métodos e informações da corporação — mesmo após o desligamento das fileiras. A divulgação não autorizada constitui transgressão disciplinar e pode configurar crime.</p>'},{id:20,law:'estatuto',subject:'Patente e graduacao',tag:'Estatuto · Lei 3.808/81',tagClass:'tag-estatuto',text:'Segundo o Estatuto dos Policiais Militares do Piauí, a diferença entre "posto" e "graduação" no contexto da hierarquia militar é:',opts:['Posto e graduação são termos sinônimos, utilizados indistintamente para todos os integrantes da PM.','Posto é a posição hierárquica dos oficiais; graduação é a posição hierárquica das praças.','Graduação é a posição hierárquica dos oficiais; posto é a posição hierárquica das praças.','Posto é exclusivo dos Coronéis; graduação aplica-se a todos os demais integrantes da PM.','Posto refere-se apenas à patente dos militares reformados; graduação aplica-se aos da ativa.'],correct:1,comment:'POSTO é a posição hierárquica dos OFICIAIS (do 2° Tenente ao Coronel); GRADUAÇÃO é a posição hierárquica das PRAÇAS (do Soldado ao Subtenente). A A erra ao dizer que são sinônimos. A C inverte os conceitos. As D e E são invenções.',lawBox:{ref:'Estatuto PMPI · Lei nº 3.808/1981',text:'Os policiais-militares são classificados segundo a hierarquia em postos (para oficiais) e graduações (para praças), nos termos desta lei e dos regulamentos em vigor.'},simple:'Posto = degrau hierárquico dos oficiais. Graduação = degrau hierárquico das praças. "Capitão" é um POSTO. "Sargento" é uma GRADUAÇÃO.',macete:'🎖️ PO-GRA: POsto = Oficiais. GRAduação = pRAças. PO-GRA: oficiais têm posto, praças têm graduação.',pegadinha:'A FCC apresenta os termos como sinônimos ou inverte os conceitos. Posto = oficial. Graduação = praça.',atencao:'⚠️ Posto ≠ Graduação. São conceitos distintos: posto é para oficiais, graduação é para praças. Distinção frequentemente cobrada pela FCC.',article:'<strong>Posto e Graduação (Estatuto PMPI)</strong><p>POSTO: posição hierárquica dos OFICIAIS (2° Tenente ao Coronel). GRADUAÇÃO: posição hierárquica das PRAÇAS (Soldado ao Subtenente). Os termos não são sinônimos.</p>'},{id:21,law:'etica',subject:'Abuso de autoridade',tag:'Código de Ética · Lei 7.725/22',tagClass:'tag-etica',text:'De acordo com o Código de Ética dos Militares do Piauí, constitui transgressão disciplinar gravíssima, passível de Exclusão a bem da disciplina:',opts:['Chegar ao quartel com atraso de até 15 minutos sem justificativa prévia.','Ausentar-se do serviço sem comunicação ao superior imediato.','Praticar tortura, maus-tratos ou outros atos que violem a dignidade e a integridade física de pessoa sob custódia.','Utilizar o celular de forma inadequada durante o serviço, após advertência anterior.','Deixar de se apresentar ao superior hierárquico ao retornar de licença.'],correct:2,comment:'Tortura e maus-tratos são a mais grave das transgressões disciplinares, configurando também crime (Lei 9.455/97) e violação constitucional (CF art. 5°, III). A A é transgressão leve. A B é média. A D é leve/média. A E é leve. Somente C descreve conduta gravíssima.',lawBox:{ref:'Código de Ética PMPI · Lei nº 7.725/2022 + CF art. 5°, III',text:'Ninguém será submetido a tortura nem a tratamento desumano ou degradante (CF art. 5°, III). Constitui transgressão gravíssima praticar tortura, maus-tratos ou submeter pessoa à violência desnecessária.'},simple:'Tortura é o pior que um policial pode fazer. Além de transgressão gravíssima, é crime e viola a Constituição. Quem tortura responde em todas as esferas.',macete:'🚨 TORTURA = GRAVÍSSIMA em TUDO: crime (Lei 9.455/97) + transgressão gravíssima + violação constitucional (CF art.5°, III). Tripla responsabilidade no grau máximo.',pegadinha:'A FCC apresenta condutas leves ao lado da gravíssima para testar o julgamento. A tortura é sempre a conduta mais grave em qualquer hierarquia de punições.',atencao:'⚠️ Tortura é PROIBIÇÃO CONSTITUCIONAL ABSOLUTA (CF art.5°, III). É crime inafiançável e insuscetível de graça ou anistia.',article:'<strong>Tortura e Maus-Tratos</strong><p>Transgressão GRAVÍSSIMA. Além da punição disciplinar (exclusão), o militar responde pelo crime da Lei 9.455/97 (reclusão 2 a 8 anos). A tortura é crime inafiançável, insuscetível de graça ou anistia (CF art. 5°, XLIII).</p>'},{id:22,law:'estatuto',subject:'Promocao',tag:'Estatuto · Lei 3.808/81',tagClass:'tag-estatuto',text:'Nos termos do Estatuto dos Policiais Militares do Piauí, as promoções na carreira policial militar obedecem, em regra, aos critérios de:',opts:['Antiguidade exclusivamente, sendo vedada a promoção por merecimento.','Merecimento exclusivamente, avaliado por comissão específica.','Antiguidade e merecimento, podendo a lei prever outras hipóteses excepcionais.','Aprovação em concurso público para cada mudança de posto ou graduação.','Indicação do Governador do Estado, para todos os postos e graduações.'],correct:2,comment:'As promoções seguem dois critérios: antiguidade e merecimento. A lei pode prever promoções especiais. A A exclui o merecimento. A B exclui a antiguidade. A D aplica concurso público à promoção — errado, concurso é para ingresso. A E coloca indicação do Governador para todos — incorreto.',lawBox:{ref:'Estatuto PMPI · Lei nº 3.808/1981',text:'As promoções dos oficiais e praças observarão os critérios de antiguidade e merecimento, conforme estabelecido nesta lei e nos regulamentos de promoção, podendo a lei prever casos especiais de promoção por ato de bravura ou distinção.'},simple:'Promoção na PM: dois caminhos — ser o mais antigo (antiguidade) ou ser o melhor avaliado (merecimento). Concurso público é para o ingresso, não para promoção.',macete:'⬆️ PROMOÇÃO PM: ANT + MER = Antiguidade + Merecimento. Dois critérios. Concurso = INGRESSO. Promoção = ANT + MER.',pegadinha:'A FCC testa se o candidato confunde ingresso (concurso público) com promoção (antiguidade e merecimento). São processos completamente distintos.',atencao:'⚠️ Ingresso na PM = concurso público. Promoção = antiguidade + merecimento. Confundir esses dois conceitos é erro clássico que a FCC cobra.',article:'<strong>Promoções na Carreira Militar (Estatuto PMPI)</strong><p>Antiguidade: o mais antigo no posto/graduação tem prioridade (critério objetivo).</p><p>Merecimento: avaliação de desempenho e comportamento (critério qualitativo).</p><p>A lei pode prever promoções por ato de bravura ou distinção. Promoção não se confunde com concurso público.</p>'},{id:23,law:'etica',subject:'Lealdade institucional',tag:'Código de Ética · Lei 7.725/22',tagClass:'tag-etica',text:'O Código de Ética dos Militares do Piauí define a lealdade como valor militar. No contexto do exercício da função policial, a lealdade implica:',opts:['Proteger os colegas de corporação em qualquer situação, inclusive encobrir irregularidades praticadas por eles.','Seguir ordens do superior hierárquico mesmo quando contrárias à lei, por dever de lealdade à cadeia de comando.','Fidelidade às instituições democráticas, à Constituição, às leis e aos valores éticos da corporação.','Lealdade ao Governador do Estado como autoridade máxima da corporação, acima da Constituição.','Prioridade à lealdade aos colegas em detrimento do cumprimento da lei, quando houver conflito.'],correct:2,comment:'Lealdade no contexto militar é fidelidade às instituições democráticas, à CF e às leis — não aos colegas às custas da lei. A A descreve cumplicidade em irregularidades. A B retoma a obediência irrestrita (ilegal). A D coloca o Governador acima da CF — inconstitucional. A E privilegia solidariedade pessoal sobre o Estado de Direito.',lawBox:{ref:'Código de Ética PMPI · Lei nº 7.725/2022',text:'A lealdade, como valor militar, expressa a fidelidade às instituições democráticas, à Constituição Federal, às leis, aos valores éticos da profissão e à corporação, não se confundindo com conivência em irregularidades ou com obediência a ordens ilegais.'},simple:'Lealdade de verdade é ao Estado de Direito, à CF e às leis — não ao colega que fez algo errado. Encobrir irregularidade NÃO é lealdade — é cumplicidade.',macete:'🏛️ LEALDADE = à CONSTITUIÇÃO + às LEIS + às INSTITUIÇÕES. Não à pessoa, não ao colega que errou, não ao chefe que manda fazer algo ilegal.',pegadinha:'A FCC coloca "encobrir colegas" como sinônimo de lealdade. Isso é CUMPLICIDADE. O Código de Ética exige que irregularidades sejam denunciadas.',atencao:'⚠️ Encobrir irregularidade de colega é transgressão disciplinar, não lealdade. A lealdade militar é à CF e às leis.',article:'<strong>Lealdade como Valor Militar</strong><p>Lealdade significa fidelidade às instituições democráticas, à CF e às leis. NÃO significa: encobrir irregularidades de colegas (cumplicidade), obedecer ordens ilegais, ou priorizar interesses pessoais sobre o interesse público.</p>'},{id:24,law:'estatuto',subject:'Condecoracao',tag:'Estatuto · Lei 3.808/81',tagClass:'tag-estatuto',text:'Nos termos do Estatuto dos Policiais Militares do Piauí, as condecorações de governos estrangeiros:',opts:['Podem ser aceitas pelo militar de qualquer governo estrangeiro, sem necessidade de autorização.','São proibidas para praças, sendo permitidas apenas a oficiais com posto a partir de Capitão.','Só podem ser aceitas mediante prévia autorização do Governador do Estado.','Têm caráter exclusivamente honorífico e não geram qualquer efeito na carreira do militar.','São distribuídas exclusivamente por critério de antiguidade, independentemente do mérito.'],correct:2,comment:'O militar pode receber condecoração de governo estrangeiro, mas necessita de prévia autorização do Governador do Estado. A A dispensa a autorização — errado. A B inventa restrição por posto que não existe. As D e E fazem afirmações incorretas.',lawBox:{ref:'Estatuto PMPI · Lei nº 3.808/1981',text:'O policial-militar somente poderá aceitar condecoração de governo estrangeiro mediante prévia autorização do Governador do Estado, ficando vedado o uso de condecoração não autorizada no uniforme da corporação.'},simple:'Receber medalha de governo estrangeiro? Pode, mas precisa pedir autorização ao Governador antes de aceitar. Sem autorização = não pode usar no uniforme e pode ser punido.',macete:'🎖️ CONDECORAÇÃO ESTRANGEIRA = AUTORIZAÇÃO DO GOVERNADOR. Sem autorização = proibido usar no uniforme.',pegadinha:'A FCC pode colocar "sem necessidade de autorização". Errado — qualquer militar pode receber condecoração estrangeira, desde que com autorização prévia.',atencao:'⚠️ Condecoração estrangeira: sempre exige autorização prévia do Governador. Usar sem autorização é transgressão disciplinar.',article:'<strong>Condecorações de Governos Estrangeiros (Estatuto PMPI)</strong><p>É necessária prévia autorização do Governador do Estado para aceitar e usar condecoração de governo estrangeiro. O uso não autorizado é transgressão disciplinar.</p>'},{id:25,law:'etica',subject:'Responsabilidade disciplinar',tag:'Código de Ética · Lei 7.725/22',tagClass:'tag-etica',text:'De acordo com o Código de Ética e Disciplina dos Militares do Estado do Piauí, a responsabilidade disciplinar do militar:',opts:['Extingue-se com a absolvição criminal, não podendo o militar ser punido administrativamente pelo mesmo fato.','Depende sempre de prévia condenação penal para que a punição disciplinar seja aplicada.','É independente da responsabilidade civil e penal, podendo o militar responder nas três esferas pelo mesmo fato.','Somente pode ser apurada após o esgotamento dos recursos no processo criminal.','Cessa automaticamente quando o militar comprova que agiu em estrito cumprimento de ordem superior.'],correct:2,comment:'A responsabilidade disciplinar é INDEPENDENTE das responsabilidades civil e penal. O militar pode ser absolvido criminalmente e ainda assim ser punido disciplinarmente. A A viola essa independência. A B inventa necessidade de condenação prévia. A D cria requisito inexistente. A E é incorreta — cumprir ordem superior não exclui automaticamente a responsabilidade.',lawBox:{ref:'Código de Ética PMPI · Lei nº 7.725/2022',text:'A responsabilidade disciplinar do militar é independente da responsabilidade civil e penal que no caso couberem. A absolvição criminal não implica necessariamente a absolvição disciplinar, e vice-versa.'},simple:'As três esferas de responsabilidade são independentes: penal, civil e disciplinar. Ser absolvido num processo não garante absolvição nos outros.',macete:'🔺 TRÊS ESFERAS INDEPENDENTES: Penal + Civil + Disciplinar. Absolvição em uma ≠ absolvição nas outras. O mesmo fato pode gerar três processos simultâneos.',pegadinha:'A FCC testa a independência das esferas. "Absolvição criminal extingue responsabilidade disciplinar" é o erro mais clássico. São independentes!',atencao:'⚠️ Absolvição criminal NÃO extingue a responsabilidade disciplinar. As esferas são independentes. Conceito mais cobrado em direito administrativo e militar.',article:'<strong>Independência das Responsabilidades</strong><p>O militar pode responder nas três esferas: Penal (crime, possibilidade de prisão), Civil (reparação de dano) e Disciplinar (punição funcional). As três são INDEPENDENTES — absolvição em uma não garante absolvição nas demais.</p>'}];
+
+/* ══════════════ STATE ══════════════ */
+let state={questions:[],current:0,answers:{},pendingAnswer:null,startTime:null,streak:0,maxStreak:0,mode:'full'};
+
+/* ══════════════ LOCALSTORAGE ══════════════ */
+function save(){try{localStorage.setItem('pmpi_ans',JSON.stringify(state.answers));localStorage.setItem('pmpi_cur',state.current);localStorage.setItem('pmpi_ids',JSON.stringify(state.questions.map(q=>q.id)));localStorage.setItem('pmpi_t',state.startTime);localStorage.setItem('pmpi_str',state.streak);localStorage.setItem('pmpi_mode',state.mode);}catch(e){}}
+function getFavs(){try{return JSON.parse(localStorage.getItem('pmpi_favs')||'[]');}catch(e){return[];}}
+function setFavs(f){try{localStorage.setItem('pmpi_favs',JSON.stringify(f));}catch(e){}}
+function clearProgress(){['pmpi_ans','pmpi_cur','pmpi_ids','pmpi_t','pmpi_str'].forEach(k=>localStorage.removeItem(k));}
+
+function updateWelcome(){
+  const ls=localStorage.getItem('pmpi_lastScore');
+  const sess=parseInt(localStorage.getItem('pmpi_sess')||'0');
+  const favs=getFavs();
+  const wrongs=JSON.parse(localStorage.getItem('pmpi_wrongs')||'[]');
+  document.getElementById('prevScore').textContent=ls||'Nenhuma ainda';
+  document.getElementById('prevFavs').textContent=favs.length+' questões';
+  document.getElementById('prevSessions').textContent=sess;
+  document.getElementById('favCount').textContent=favs.length;
+  document.getElementById('btnRetry').style.display=wrongs.length>0?'block':'none';
+  document.getElementById('btnFavs').style.display=favs.length>0?'block':'none';
+}
+
+/* ══════════════ SCREENS ══════════════ */
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  const isQuiz=id==='screenQuiz';
+  document.getElementById('progressWrap').style.display=isQuiz?'block':'none';
+  document.getElementById('progressLabel').style.display=isQuiz?'block':'none';
+}
+
+/* ══════════════ START ══════════════ */
+function startQuiz(resume,retryWrong){
+  if(retryWrong){
+    const w=JSON.parse(localStorage.getItem('pmpi_wrongs')||'[]');
+    if(!w.length){showToast('Nenhuma questão errada!');return;}
+    state.questions=w.map(id=>QUESTIONS.find(q=>q.id===id)).filter(Boolean);
+    state.mode='retry';
+  } else {
+    state.questions=[...QUESTIONS].sort(()=>Math.random()-.5);
+    state.mode='full';
+  }
+  state.current=0;state.answers={};state.pendingAnswer=null;
+  state.startTime=Date.now();state.streak=0;state.maxStreak=0;
+  clearProgress();
+  renderQ();
+  showScreen('screenQuiz');
+  updateHeader();
+}
+
+function reviewFavorites(){
+  const f=getFavs();
+  if(!f.length){showToast('Nenhuma favorita salva!');return;}
+  state.questions=f.map(id=>QUESTIONS.find(q=>q.id===id)).filter(Boolean);
+  state.mode='favs';state.current=0;state.answers={};state.pendingAnswer=null;
+  state.startTime=Date.now();state.streak=0;
+  clearProgress();renderQ();showScreen('screenQuiz');updateHeader();
+}
+
+/* ══════════════ RENDER QUESTION ══════════════ */
+function renderQ(){
+  const q=state.questions[state.current];
+  const total=state.questions.length;
+  const pct=Math.round((state.current/total)*100);
+
+  document.getElementById('progressBar').style.width=pct+'%';
+  document.getElementById('progressLabel').textContent=`Questão ${state.current+1} de ${total} · ${pct}% concluído`;
+  document.getElementById('qTag').textContent=q.tag;
+  document.getElementById('qTag').className='q-tag '+q.tagClass;
+  document.getElementById('qCounter').textContent=`${state.current+1} / ${total}`;
+  document.getElementById('qText').textContent=q.text;
+
+  renderDots();
+
+  // Build alternatives
+  const wrap=document.getElementById('altsWrap');
+  wrap.innerHTML='';
+  const letters=['A','B','C','D','E'];
+  const alreadyAnswered=state.answers[q.id]!==undefined;
+
+  q.opts.forEach((opt,i)=>{
+    const btn=document.createElement('button');
+    btn.className='alt-btn';
+    btn.dataset.idx=i;
+    btn.innerHTML=`<span class="alt-letter">${letters[i]}</span><span class="alt-text">${opt}</span>`;
+
+    if(alreadyAnswered){
+      btn.disabled=true;
+      const chosen=state.answers[q.id];
+      if(i===q.correct) btn.classList.add(i===chosen?'correct':'show-correct');
+      else if(i===chosen) btn.classList.add('incorrect');
+    } else {
+      // Restore pending selection if any
+      if(state.pendingAnswer===i) btn.classList.add('selected');
+      btn.onclick=()=>selectAlt(i);
+    }
+    wrap.appendChild(btn);
+  });
+
+  // Show/hide Responder button
+  const btnR=document.getElementById('btnRespond');
+  if(alreadyAnswered){
+    btnR.style.display='none';
+  } else {
+    btnR.className='btn btn-respond'+(state.pendingAnswer!==null?' visible':'');
+  }
+
+  // Show/hide feedback
+  const fb=document.getElementById('feedbackCard');
+  if(alreadyAnswered){
+    fb.classList.add('visible');
+    renderFeedback(q,state.answers[q.id]);
+  } else {
+    fb.classList.remove('visible');
+  }
+
+  // Next button
+  const btnNext=document.getElementById('btnNext');
+  if(alreadyAnswered){
+    btnNext.style.display='block';
+    const isLast=state.current===total-1;
+    const allDone=state.questions.every(qq=>state.answers[qq.id]!==undefined);
+    if(isLast&&allDone){btnNext.textContent='🏁 Ver Resultado';btnNext.onclick=showResults;}
+    else{btnNext.textContent='Próxima questão →';btnNext.onclick=nextQ;}
+  } else {
+    btnNext.style.display='none';
+  }
+
+  // Prev button
+  document.getElementById('btnPrev').disabled=state.current===0;
+
+  updateFavBtn();
+  updateHeader();
+  window.scrollTo(0,0);
+}
+
+function renderDots(){
+  const d=document.getElementById('streakDots');
+  d.innerHTML='';
+  state.questions.forEach((q,i)=>{
+    const dot=document.createElement('div');
+    dot.className='streak-dot';
+    if(i===state.current) dot.classList.add('cur');
+    else if(state.answers[q.id]!==undefined)
+      dot.classList.add(state.answers[q.id]===q.correct?'ok':'err');
+    d.appendChild(dot);
+  });
+}
+
+/* ══════════════ SELECT (before confirm) ══════════════ */
+function selectAlt(idx){
+  const q=state.questions[state.current];
+  if(state.answers[q.id]!==undefined) return; // already confirmed
+
+  state.pendingAnswer=idx;
+
+  // Update visual selection
+  document.querySelectorAll('.alt-btn').forEach((btn,i)=>{
+    btn.classList.remove('selected');
+    if(i===idx) btn.classList.add('selected');
+  });
+
+  // Show Responder button
+  const btnR=document.getElementById('btnRespond');
+  btnR.style.display='block';
+  btnR.classList.add('visible');
+}
+
+/* ══════════════ CONFIRM ANSWER ══════════════ */
+function confirmAnswer(){
+  const q=state.questions[state.current];
+  if(state.pendingAnswer===null) return;
+
+  const idx=state.pendingAnswer;
+  state.answers[q.id]=idx;
+  state.pendingAnswer=null;
+
+  const isOk=idx===q.correct;
+  if(isOk){state.streak++;if(state.streak>state.maxStreak)state.maxStreak=state.streak;}
+  else state.streak=0;
+
+  // Lock and color alternatives
+  document.querySelectorAll('.alt-btn').forEach((btn,i)=>{
+    btn.disabled=true;
+    btn.classList.remove('selected');
+    if(i===q.correct) btn.classList.add(i===idx?'correct':'show-correct');
+    else if(i===idx) btn.classList.add('incorrect');
+  });
+
+  // Hide Responder, show feedback and Next
+  document.getElementById('btnRespond').style.display='none';
+  const fb=document.getElementById('feedbackCard');
+  fb.classList.add('visible');
+  renderFeedback(q,idx);
+
+  const btnNext=document.getElementById('btnNext');
+  btnNext.style.display='block';
+  const isLast=state.current===state.questions.length-1;
+  const allDone=state.questions.every(qq=>state.answers[qq.id]!==undefined);
+  if(isLast&&allDone){btnNext.textContent='🏁 Ver Resultado';btnNext.onclick=showResults;}
+  else{btnNext.textContent='Próxima questão →';btnNext.onclick=nextQ;}
+
+  save();
+  updateHeader();
+  renderDots();
+
+  setTimeout(()=>{fb.scrollIntoView({behavior:'smooth',block:'nearest'});},280);
+}
+
+/* ══════════════ FEEDBACK ══════════════ */
+function renderFeedback(q,chosen){
+  const letters=['A','B','C','D','E'];
+  const isOk=chosen===q.correct;
+  const hdr=document.getElementById('fbHeader');
+  hdr.className='feedback-header '+(isOk?'ok':'err');
+  document.getElementById('fbIcon').textContent=isOk?'✅':'❌';
+  document.getElementById('fbTitle').textContent=isOk?'Resposta correta!':'Resposta incorreta!';
+  document.getElementById('fbSub').textContent='Gabarito: alternativa '+letters[q.correct];
+
+  let h='';
+  if(isOk) h+=`<div class="reinf-msg ok-msg">🎉 <strong>Excelente!</strong> Você dominou esse ponto. Mesmo acertando, leia a explicação — a FCC frequentemente altera apenas uma palavra para induzir ao erro.</div>`;
+  else h+=`<div class="reinf-msg err-msg">📚 <strong>Você errou esta questão.</strong> Isso indica que esse ponto ainda não foi consolidado. Leia a explicação, memorize o trecho da lei e repita o macete. Essa é exatamente uma das pegadinhas preferidas da FCC.</div>`;
+
+  h+=`<div class="fb-section"><div class="fb-label">Comentário Detalhado</div><div class="fb-text">${q.comment}</div></div>`;
+  h+=`<div class="fb-section"><div class="fb-label">Letra da Lei</div><div class="law-box"><div class="law-ref">${q.lawBox.ref}</div><div class="law-text">"${q.lawBox.text}"</div></div></div>`;
+  h+=`<div class="fb-section"><div class="fb-label">Em linguagem simples</div><div class="fb-text">${q.simple}</div></div>`;
+  h+=`<div class="fb-section"><div class="fb-label">Macete para decorar</div><div class="macete-box"><div class="mac-title">🧠 Macete</div><div class="mac-text">${q.macete}</div></div></div>`;
+  h+=`<div class="fb-section"><div class="fb-label">Pegadinha da FCC</div><div class="peg-box"><div class="peg-title">🎯 A banca</div><div class="peg-text">${q.pegadinha}</div></div></div>`;
+  h+=`<div class="fb-section"><div class="fb-label">Atenção</div><div class="atencao-box"><div class="at-title">⚠️ Não erre isso</div><div class="at-text">${q.atencao}</div></div></div>`;
+
+  document.getElementById('fbBody').innerHTML=h;
+}
+
+/* ══════════════ NAVIGATION ══════════════ */
+function nextQ(){
+  if(state.current<state.questions.length-1){state.current++;state.pendingAnswer=null;renderQ();save();}
+  else showResults();
+}
+function prevQ(){
+  if(state.current>0){state.current--;state.pendingAnswer=null;renderQ();save();}
+}
+
+/* ══════════════ HEADER ══════════════ */
+function updateHeader(){
+  const answered=Object.keys(state.answers).length;
+  let ok=0,err=0;
+  state.questions.forEach(q=>{if(state.answers[q.id]!==undefined){if(state.answers[q.id]===q.correct)ok++;else err++;}});
+  document.getElementById('hAcertos').textContent=ok;
+  document.getElementById('hErros').textContent=err;
+  document.getElementById('hPct').textContent=answered>0?Math.round((ok/answered)*100)+'%':'—';
+  document.getElementById('hRestantes').textContent=state.questions.length-answered;
+  document.getElementById('streakCount').textContent=state.streak;
+}
+
+/* ══════════════ FAVORITES ══════════════ */
+function toggleFavorite(){
+  const q=state.questions[state.current];
+  const f=getFavs();const idx=f.indexOf(q.id);
+  if(idx===-1){f.push(q.id);showToast('⭐ Questão favoritada!');}
+  else{f.splice(idx,1);showToast('Removida dos favoritos');}
+  setFavs(f);updateFavBtn();updateWelcome();
+}
+function updateFavBtn(){
+  const q=state.questions[state.current];if(!q)return;
+  document.getElementById('btnFav').textContent=getFavs().includes(q.id)?'★ Favoritada':'⭐ Favoritar';
+}
+
+/* ══════════════ ARTICLE MODAL ══════════════ */
+function showArticle(){
+  const q=state.questions[state.current];
+  document.getElementById('modalTitle').textContent='Artigo — '+q.tag;
+  document.getElementById('modalBody').innerHTML=q.article;
+  document.getElementById('articleModal').classList.add('open');
+}
+function closeModal(){document.getElementById('articleModal').classList.remove('open');}
+document.getElementById('articleModal').addEventListener('click',e=>{if(e.target===document.getElementById('articleModal'))closeModal();});
+
+/* ══════════════ RESULTS ══════════════ */
+function showResults(){
+  const total=state.questions.length;
+  let ok=0;const wrongs=[];const subj={};
+  state.questions.forEach(q=>{
+    const isOk=state.answers[q.id]===q.correct;
+    if(isOk)ok++;else wrongs.push(q.id);
+    if(!subj[q.subject])subj[q.subject]={right:0,total:0};
+    subj[q.subject].total++;if(isOk)subj[q.subject].right++;
+  });
+  const err=total-ok;const pct=Math.round((ok/total)*100);
+  const nota=(ok/total*10).toFixed(1);
+  const min=Math.round((Date.now()-state.startTime)/60000);
+  let stars='☆☆☆☆☆';
+  if(pct>=90)stars='★★★★★';else if(pct>=75)stars='★★★★☆';else if(pct>=60)stars='★★★☆☆';else if(pct>=45)stars='★★☆☆☆';else if(pct>=25)stars='★☆☆☆☆';
+
+  document.getElementById('rGrade').textContent=nota;
+  document.getElementById('rPct').textContent=pct+'% de aproveitamento';
+  document.getElementById('rStars').textContent=stars;
+  document.getElementById('rTime').textContent=`Tempo: ${min} min · Sequência máx: ${state.maxStreak}`;
+  document.getElementById('rAcertos').textContent=ok;
+  document.getElementById('rErros').textContent=err;
+  document.getElementById('rPrecisao').textContent=pct+'%';
+  document.getElementById('rTotal').textContent=total;
+
+  const medals=[];
+  if(pct===100)medals.push({e:'🏆',l:'Perfeição'});
+  if(pct>=90)medals.push({e:'🥇',l:'Ouro'});else if(pct>=75)medals.push({e:'🥈',l:'Prata'});else if(pct>=60)medals.push({e:'🥉',l:'Bronze'});
+  if(state.maxStreak>=5)medals.push({e:'🔥',l:`Sequência ${state.maxStreak}`});
+  if(state.maxStreak>=10)medals.push({e:'⚡',l:'On fire!'});
+  if(min<=20)medals.push({e:'⚡',l:'Veloz'});
+  if(err===0)medals.push({e:'🎯',l:'Precisão 100%'});
+  if(!medals.length)medals.push({e:'📚',l:'Continue estudando'});
+  document.getElementById('medalDisplay').innerHTML=medals.map(m=>`<div class="medal earned">${m.e} ${m.l}</div>`).join('');
+
+  const sn={
+    'Hierarquia':'Hierarquia','Valores militares':'Valores Militares','Deveres militares':'Deveres Militares',
+    'Transgressão disciplinar':'Transgressão Discipl.','Praças':'Praças','Postos de oficiais':'Postos de Oficiais',
+    'Punições disciplinares':'Punições Disciplinares','Inatividade':'Inatividade','Processo disciplinar':'Processo Disciplinar',
+    'Estabilidade':'Estabilidade','Etica profissional':'Ética Profissional','Acumulacao de cargos':'Acumulação de Cargos',
+    'Uso da forca':'Uso da Força','Demissao e exclusao':'Demissão e Exclusão','Relacao com o cidadao':'Rel. com Cidadão',
+    'Interrupcao de ferias':'Férias','Corrupcao e suborno':'Corrupção/Suborno','Assistencia social':'Direitos/Assistência',
+    'Dever de sigilo':'Dever de Sigilo','Patente e graduacao':'Posto e Graduação','Abuso de autoridade':'Abuso de Autoridade',
+    'Promocao':'Promoções','Lealdade institucional':'Lealdade','Condecoracao':'Condecorações','Responsabilidade disciplinar':'Responsabilidade Discip.'
+  };
+  document.getElementById('subjDiag').innerHTML=Object.entries(subj).map(([k,v])=>{
+    const p=Math.round((v.right/v.total)*100);
+    const c=p>=70?'#22c55e':p>=50?'#f59e0b':'#ef4444';
+    return`<div class="subj-row"><div class="subj-name">${sn[k]||k}</div><div class="subj-bar-wrap"><div class="subj-bar" style="width:${p}%;background:${c}"></div></div><div class="subj-pct" style="color:${c}">${p}%</div></div>`;
+  }).join('');
+
+  const arts={
+    'Hierarquia':'Revise arts. 1°–10 do Estatuto','Valores militares':'Revise arts. 1°–5 do Código de Ética',
+    'Deveres militares':'Revise arts. 15–25 do Estatuto','Transgressão disciplinar':'Revise arts. 40–55 do Código de Ética',
+    'Praças':'Revise arts. 12–18 do Estatuto','Postos de oficiais':'Revise arts. 8–11 do Estatuto',
+    'Punições disciplinares':'Revise arts. 60–75 do Código de Ética','Inatividade':'Revise arts. 80–95 do Estatuto',
+    'Processo disciplinar':'Revise arts. 100–130 do Código de Ética + CF art. 5°, LV',
+    'Estabilidade':'Revise art. 42 CF + arts. 30–35 do Estatuto','Etica profissional':'Revise Título II do Código de Ética',
+    'Acumulacao de cargos':'Revise CF art. 37, XVI + art. 42 CF','Uso da forca':'Revise arts. 85–92 do Código de Ética',
+    'Demissao e exclusao':'Revise arts. 120–135 do Estatuto + CF art. 5°, LIV',
+    'Relacao com o cidadao':'Revise arts. 20–30 do Código de Ética','Interrupcao de ferias':'Revise arts. 60–68 do Estatuto',
+    'Corrupcao e suborno':'Revise arts. 65–72 do Código de Ética + CP art. 317',
+    'Assistencia social':'Revise arts. 50–65 do Estatuto','Dever de sigilo':'Revise arts. 30–38 do Código de Ética',
+    'Patente e graduacao':'Revise arts. 8–20 do Estatuto','Abuso de autoridade':'Revise arts. 80–88 Código + Lei 13.869/19',
+    'Promocao':'Revise arts. 30–50 do Estatuto','Lealdade institucional':'Revise arts. 10–15 do Código de Ética',
+    'Condecoracao':'Revise arts. 70–78 do Estatuto','Responsabilidade disciplinar':'Revise arts. 40–48 do Código de Ética'
+  };
+  const wrong_subjs=Object.entries(subj).filter(([k,v])=>v.right<v.total).sort(([,a],[,b])=>(a.right/a.total)-(b.right/b.total));
+  document.getElementById('revPlan').innerHTML=wrong_subjs.length
+    ? wrong_subjs.map(([k,v],i)=>`<div class="rev-item"><div class="rev-num">${i+1}°</div><div class="rev-content"><div class="rev-title">${sn[k]||k}</div><div class="rev-detail">${v.right}/${v.total} acertos → ${arts[k]||'Revise o tema'}</div></div></div>`).join('')
+    : '<p style="color:var(--green);font-weight:700;text-align:center;padding:.5rem">🎉 Resultado perfeito! Sem assuntos para revisar.</p>';
+
+  document.getElementById('btnRetryResult').style.display=wrongs.length?'block':'none';
+  try{localStorage.setItem('pmpi_wrongs',JSON.stringify(wrongs));localStorage.setItem('pmpi_lastScore',`${ok}/${total} (${pct}%)`);localStorage.setItem('pmpi_sess',(parseInt(localStorage.getItem('pmpi_sess')||'0')+1).toString());}catch(e){}
+  clearProgress();
+  showScreen('screenResults');window.scrollTo(0,0);
+}
+
+/* ══════════════ TOAST ══════════════ */
+function showToast(msg){
+  const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2400);
+}
+
+/* ══════════════ INIT ══════════════ */
+window.onload=function(){
+  updateWelcome();
+  if('serviceWorker' in navigator){
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  }
+};
+</script>
+</body>
+</html>
